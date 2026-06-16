@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+<t t-name="nn_fund_management.Dashboard">
+    <div class="o_fund_dashboard">
+        <t t-if="state.loading">
+            <div class="o_fund_dashboard_loading d-flex justify-content-center align-items-center" style="height: 300px;">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </t>
+
+        <t t-else="">
+            <!-- Page Header -->
+            <div class="o_fund_dashboard_header px-4 pt-4 pb-2">
+                <h2 class="mb-0">
+                    <i class="fa fa-tachometer me-2 text-primary"/>
+                    Fund Management Dashboard
+                </h2>
+                <p class="text-muted mb-0">Overview of all fund accounts and pending actions</p>
+            </div>
+
+            <div class="o_fund_dashboard_body p-4">
+
+                <!-- Summary KPI Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-sm-6 col-xl-2">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="text-muted small mb-1">Total Received</div>
+                                <div class="fw-bold fs-6 text-success">
+                                    <t t-esc="formatCurrency(state.summary.total_received)"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-2">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="text-muted small mb-1">Unassigned</div>
+                                <div class="fw-bold fs-6 text-info">
+                                    <t t-esc="formatCurrency(state.summary.total_available)"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-2">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="text-muted small mb-1">On Hold</div>
+                                <div class="fw-bold fs-6 text-warning">
+                                    <t t-esc="formatCurrency(state.summary.total_held)"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-2">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="text-muted small mb-1">Assigned</div>
+                                <div class="fw-bold fs-6 text-primary">
+                                    <t t-esc="formatCurrency(state.summary.total_assigned)"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-2">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="text-muted small mb-1">Total Spent</div>
+                                <div class="fw-bold fs-6 text-danger">
+                                    <t t-esc="formatCurrency(state.summary.total_spent)"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-2">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="text-muted small mb-1">Pending Approvals</div>
+                                <div class="fw-bold fs-6 text-secondary">
+                                    <t t-esc="state.pending_allocations + state.pending_requisitions + state.pending_transfers"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Approvals Breakdown -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12">
+                        <h5 class="mb-3">Pending Approvals</h5>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100 cursor-pointer" t-on-click="openAllocations">
+                            <div class="card-body text-center py-3">
+                                <div class="display-6 fw-bold text-warning"><t t-esc="state.pending_allocations"/></div>
+                                <div class="text-muted mt-1">Allocations</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100 cursor-pointer" t-on-click="openRequisitions">
+                            <div class="card-body text-center py-3">
+                                <div class="display-6 fw-bold text-warning"><t t-esc="state.pending_requisitions"/></div>
+                                <div class="text-muted mt-1">Requisitions</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100 cursor-pointer" t-on-click="openTransfers">
+                            <div class="card-body text-center py-3">
+                                <div class="display-6 fw-bold text-warning"><t t-esc="state.pending_transfers"/></div>
+                                <div class="text-muted mt-1">Transfers</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fund Accounts Table -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-bottom">
+                        <h5 class="mb-0">Fund Accounts</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <t t-if="state.accounts.length === 0">
+                            <div class="text-center text-muted py-4"><i class="fa fa-inbox fa-2x mb-2 d-block"/>No fund accounts found.</div>
+                        </t>
+                        <t t-else="">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Account</th>
+                                            <th>Type</th>
+                                            <th class="text-end">Total Received</th>
+                                            <th class="text-end">On Hold</th>
+                                            <th class="text-end">Assigned</th>
+                                            <th class="text-end">Available</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.accounts" t-as="account" t-key="account.id">
+                                            <tr>
+                                                <td class="fw-semibold"><t t-esc="account.name"/></td>
+                                                <td><span class="badge bg-secondary text-capitalize"><t t-esc="account.account_type"/></span></td>
+                                                <td class="text-end"><t t-esc="formatCurrency(account.total_received)"/></td>
+                                                <td class="text-end text-warning"><t t-esc="formatCurrency(account.held_amount)"/></td>
+                                                <td class="text-end text-primary"><t t-esc="formatCurrency(account.assigned_amount)"/></td>
+                                                <td class="text-end text-success fw-bold"><t t-esc="formatCurrency(account.unassigned_balance)"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Project Balances -->
+                <t t-if="state.projects.length > 0">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0">Project Balances</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Project</th>
+                                            <th class="text-end">Allocated</th>
+                                            <th class="text-end">Req. Hold</th>
+                                            <th class="text-end">Xfer Hold</th>
+                                            <th class="text-end">Spent</th>
+                                            <th class="text-end">Available</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.projects" t-as="proj" t-key="proj.id">
+                                            <tr t-if="proj.total_allocated > 0 or proj.available_fund > 0">
+                                                <td class="fw-semibold"><t t-esc="proj.name"/></td>
+                                                <td class="text-end"><t t-esc="formatCurrency(proj.total_allocated)"/></td>
+                                                <td class="text-end text-warning"><t t-esc="formatCurrency(proj.requisition_hold)"/></td>
+                                                <td class="text-end text-warning"><t t-esc="formatCurrency(proj.transfer_hold)"/></td>
+                                                <td class="text-end text-danger"><t t-esc="formatCurrency(proj.total_spent)"/></td>
+                                                <td class="text-end text-success fw-bold"><t t-esc="formatCurrency(proj.available_fund)"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Expense Head Balances -->
+                <t t-if="state.expenseHeads.length > 0">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0">Expense Head Balances</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Expense Head</th>
+                                            <th class="text-end">Allocated</th>
+                                            <th class="text-end">Req. Hold</th>
+                                            <th class="text-end">Spent</th>
+                                            <th class="text-end">Available</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.expenseHeads" t-as="eh" t-key="eh.id">
+                                            <tr t-if="eh.total_allocated > 0 or eh.available_fund > 0">
+                                                <td class="fw-semibold"><t t-esc="eh.name"/></td>
+                                                <td class="text-end"><t t-esc="formatCurrency(eh.total_allocated)"/></td>
+                                                <td class="text-end text-warning"><t t-esc="formatCurrency(eh.requisition_hold)"/></td>
+                                                <td class="text-end text-danger"><t t-esc="formatCurrency(eh.total_spent)"/></td>
+                                                <td class="text-end text-success fw-bold"><t t-esc="formatCurrency(eh.available_fund)"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Recent Fund Movements -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom">
+                        <h5 class="mb-0">Recent Fund Movements</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <t t-if="state.recentMovements.length === 0">
+                            <div class="text-center text-muted py-4">No recent activity.</div>
+                        </t>
+                        <t t-else="">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Document</th>
+                                            <th>Action</th>
+                                            <th>User</th>
+                                            <th class="text-end">Amount</th>
+                                            <th>State</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.recentMovements" t-as="mv" t-key="mv.id">
+                                            <tr>
+                                                <td class="text-nowrap"><t t-esc="formatDateTime(mv.create_date)"/></td>
+                                                <td><span class="badge bg-secondary"><t t-esc="mv.model_name"/></span></td>
+                                                <td><t t-esc="actionLabel(mv.action)"/></td>
+                                                <td><t t-esc="mv.user_id and mv.user_id[1] or ''"/></td>
+                                                <td class="text-end"><t t-esc="formatCurrency(mv.amount)"/></td>
+                                                <td><t t-esc="mv.state"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+            </div>
+        </t>
+    </div>
+</t>
+
+</templates>

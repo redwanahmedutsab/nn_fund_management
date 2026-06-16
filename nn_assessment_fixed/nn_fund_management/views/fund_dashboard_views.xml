@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fund Dashboard: client action showing aggregated fund metrics -->
+    <record id="action_fund_dashboard" model="ir.actions.client">
+        <field name="name">Fund Dashboard</field>
+        <field name="tag">fund_management.dashboard</field>
+    </record>
+
+    <!-- Approval History list view (accessible from menu) -->
+    <record id="view_fund_approval_history_list" model="ir.ui.view">
+        <field name="name">fund.approval.history.list</field>
+        <field name="model">fund.approval.history</field>
+        <field name="arch" type="xml">
+            <tree string="Audit History" create="false" edit="false" delete="false">
+                <field name="create_date" string="Date"/>
+                <field name="model_name" string="Document Type"/>
+                <field name="record_id" string="Record ID"/>
+                <field name="res_id_ref" string="Related Record"/>
+                <field name="action"/>
+                <field name="user_id"/>
+                <field name="previous_state" string="Previous State"/>
+                <field name="state" string="Resulting State"/>
+                <field name="amount"/>
+                <field name="fund_account_id"/>
+                <field name="project_id"/>
+                <field name="expense_head_id"/>
+                <field name="comment"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Approval History search filters -->
+    <record id="view_fund_approval_history_search" model="ir.ui.view">
+        <field name="name">fund.approval.history.search</field>
+        <field name="model">fund.approval.history</field>
+        <field name="arch" type="xml">
+            <search string="Search Audit History">
+                <field name="model_name" string="Document Type"/>
+                <field name="user_id" string="Performed By"/>
+                <field name="fund_account_id"/>
+                <field name="project_id"/>
+                <field name="expense_head_id"/>
+                <filter string="Allocations" name="allocations"
+                        domain="[('model_name','=','fund.allocation')]"/>
+                <filter string="Requisitions" name="requisitions"
+                        domain="[('model_name','=','fund.requisition')]"/>
+                <filter string="Transfers" name="transfers"
+                        domain="[('model_name','=','fund.transfer')]"/>
+                <filter string="Incoming Funds" name="income"
+                        domain="[('model_name','=','fund.income')]"/>
+                <filter string="Bills" name="bills"
+                        domain="[('model_name','=','fund.bill')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Document Type" name="by_model"
+                            context="{'group_by': 'model_name'}"/>
+                    <filter string="User" name="by_user"
+                            context="{'group_by': 'user_id'}"/>
+                    <filter string="Action" name="by_action"
+                            context="{'group_by': 'action'}"/>
+                    <filter string="Fund Account" name="by_account"
+                            context="{'group_by': 'fund_account_id'}"/>
+                    <filter string="Project" name="by_project"
+                            context="{'group_by': 'project_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fund_approval_history" model="ir.actions.act_window">
+        <field name="name">Audit History</field>
+        <field name="res_model">fund.approval.history</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_fund_approval_history_search"/>
+    </record>
+</odoo>

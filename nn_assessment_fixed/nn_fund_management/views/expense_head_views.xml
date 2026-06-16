@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_expense_head_form" model="ir.ui.view">
+        <field name="name">expense.head.form</field>
+        <field name="model">expense.head</field>
+        <field name="arch" type="xml">
+            <form string="Expense Head">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Office Rent"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="total_allocated"/>
+                            <field name="available_fund"/>
+                            <field name="requisition_hold"/>
+                            <field name="transfer_hold"/>
+                            <field name="approved_unspent"/>
+                            <field name="total_spent"/>
+                            <field name="incoming_transfers"/>
+                            <field name="outgoing_transfers"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_expense_head_list" model="ir.ui.view">
+        <field name="name">expense.head.list</field>
+        <field name="model">expense.head</field>
+        <field name="arch" type="xml">
+            <tree string="Expense Heads">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="total_allocated"/>
+                <field name="available_fund"/>
+                <field name="total_spent"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_expense_head" model="ir.actions.act_window">
+        <field name="name">Expense Heads</field>
+        <field name="res_model">expense.head</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

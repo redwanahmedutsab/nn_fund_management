@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_fund_root" name="Fund Management" sequence="25"
+              web_icon="nn_fund_management,static/description/icon.png"/>
+
+    <!-- Dashboard -->
+    <menuitem id="menu_fund_dashboard" name="Dashboard"
+              parent="menu_fund_root" action="action_fund_dashboard" sequence="1"/>
+
+    <!-- Accounts -->
+    <menuitem id="menu_fund_accounts_root" name="Accounts"
+              parent="menu_fund_root" sequence="10"/>
+    <menuitem id="menu_fund_account" name="Fund Accounts"
+              parent="menu_fund_accounts_root" action="action_fund_account" sequence="10"/>
+    <menuitem id="menu_fund_income" name="Incoming Funds"
+              parent="menu_fund_accounts_root" action="action_fund_income" sequence="20"/>
+    <menuitem id="menu_expense_head" name="Expense Heads"
+              parent="menu_fund_accounts_root" action="action_expense_head" sequence="30"/>
+
+    <!-- Operations -->
+    <menuitem id="menu_fund_operations_root" name="Operations"
+              parent="menu_fund_root" sequence="20"/>
+    <menuitem id="menu_fund_allocation" name="Allocations"
+              parent="menu_fund_operations_root" action="action_fund_allocation" sequence="10"/>
+    <menuitem id="menu_fund_requisition" name="Requisitions"
+              parent="menu_fund_operations_root" action="action_fund_requisition" sequence="20"/>
+    <menuitem id="menu_fund_bill" name="Bills"
+              parent="menu_fund_operations_root" action="action_fund_bill" sequence="30"/>
+    <menuitem id="menu_fund_transfer" name="Transfers"
+              parent="menu_fund_operations_root" action="action_fund_transfer" sequence="40"/>
+
+    <!-- Reporting / Audit -->
+    <menuitem id="menu_fund_reporting_root" name="Reporting"
+              parent="menu_fund_root" sequence="30"/>
+    <menuitem id="menu_fund_audit_history" name="Audit History"
+              parent="menu_fund_reporting_root"
+              action="action_fund_approval_history" sequence="10"/>
+</odoo>

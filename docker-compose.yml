@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=odoo
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  odoo:
+    image: odoo:17.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8069:8069"
+    environment:
+      - HOST=db
+      - USER=odoo
+      - PASSWORD=odoo
+    volumes:
+      - odoo-web-data:/var/lib/odoo
+      # Mount the module folder directly into extra-addons
+      - ./nn_assessment_fixed/nn_fund_management:/mnt/extra-addons/nn_fund_management
+      # Mount the odoo config so extra-addons path is registered
+      - ./odoo.conf:/etc/odoo/odoo.conf
+    restart: unless-stopped
+    command: --config /etc/odoo/odoo.conf
+
+volumes:
+  odoo-db-data:
+  odoo-web-data:

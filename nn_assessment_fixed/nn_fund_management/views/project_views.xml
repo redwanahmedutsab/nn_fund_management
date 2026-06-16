@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_project_form_fund_inherit" model="ir.ui.view">
+        <field name="name">project.project.form.fund.inherit</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Fund Balances">
+                    <group>
+                        <field name="total_allocated"/>
+                        <field name="available_fund"/>
+                        <field name="requisition_hold"/>
+                        <field name="transfer_hold"/>
+                    </group>
+                    <group>
+                        <field name="approved_unspent"/>
+                        <field name="total_spent"/>
+                        <field name="incoming_transfers"/>
+                        <field name="outgoing_transfers"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
